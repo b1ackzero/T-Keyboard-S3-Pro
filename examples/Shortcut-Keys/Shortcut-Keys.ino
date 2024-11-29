@@ -9,6 +9,7 @@
 #include "Arduino_DriveBus_Library.h"
 
 #define KEY_HID_R 'r'
+#define KEY_HID_FSL '/'
 
 #define IIC_MAIN_DEVICE_ADDRESS 0x01 // 主设备的IIC地址，默认为0x01
 #define IIC_LCD_CS_DEVICE_DELAY 20   // 选定屏幕等待时间
@@ -168,12 +169,13 @@ void IIC_KEY_Trigger_Loop(void)
                 if (KEY1_Lock == 0)
                 {
                     Keyboard.press(KEY_LEFT_GUI);
-                    Keyboard.press(KEY_HID_R);
+                    Keyboard.press(KEY_LEFT_SHIFT);
+                    Keyboard.press(KEY_HID_FSL);
                     delay(20);
                     Keyboard.release(KEY_LEFT_GUI);
-                    Keyboard.release(KEY_HID_R);
+                    Keyboard.release(KEY_LEFT_SHIFT);
+                    Keyboard.release(KEY_HID_FSL);
                     delay(80);
-                    Keyboard.sendString(APP_File1_addr);
                 }
                 KEY1_Lock = 1;
             }
@@ -298,8 +300,8 @@ void KNOB_Trigger_Loop(void)
 
 void Task1(void *pvParameters)
 {
-    // 在这里可以添加一些代码，这样的话这个任务执行时会先执行一次这里的内容
-    // 当然后面进入while循环之后不会再执行这部分了
+    // You can add some code here, so that this content is executed once when the task runs
+    // Of course, after entering the while loop, this part will not be executed again
     while (1)
     {
         IIC_Bus->IIC_Device_7Bit_Scan(&IIC_Device_ID_Registry_Scan);
@@ -341,7 +343,7 @@ void Select_Screen_All(std::vector<unsigned char> device_id, bool select)
     }
 }
 
-void Iocn_Show(std::vector<unsigned char> device_id)
+void Icon_Show(std::vector<unsigned char> device_id)
 {
     Select_Screen_All(device_id, true);
 
@@ -350,7 +352,7 @@ void Iocn_Show(std::vector<unsigned char> device_id)
     for (int i = 0; i < device_id.size(); i++)
     {
         IIC_Bus->IIC_WriteC8D8(device_id[i],
-                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00010000); // 选定屏幕1 LCD_1
+                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00010000); // Select screen 1 LCD_1
         delay(IIC_LCD_CS_DEVICE_DELAY);
     }
     gfx->draw16bitRGBBitmap(0, 0, ICON_KEY1, 128, 128);
@@ -359,7 +361,7 @@ void Iocn_Show(std::vector<unsigned char> device_id)
     for (int i = 0; i < device_id.size(); i++)
     {
         IIC_Bus->IIC_WriteC8D8(device_id[i],
-                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00001000); // 选定屏幕2 LCD_2
+                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00001000); // Select screen 2 LCD_2
         delay(IIC_LCD_CS_DEVICE_DELAY);
     }
     gfx->draw16bitRGBBitmap(0, 0, ICON_KEY2, 128, 128);
@@ -368,7 +370,7 @@ void Iocn_Show(std::vector<unsigned char> device_id)
     for (int i = 0; i < device_id.size(); i++)
     {
         IIC_Bus->IIC_WriteC8D8(device_id[i],
-                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00000100); // 选定屏幕3 LCD_3
+                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00000100); // Select screen 3 LCD_3
         delay(IIC_LCD_CS_DEVICE_DELAY);
     }
     gfx->draw16bitRGBBitmap(0, 0, ICON_KEY3, 128, 128);
@@ -377,7 +379,7 @@ void Iocn_Show(std::vector<unsigned char> device_id)
     for (int i = 0; i < device_id.size(); i++)
     {
         IIC_Bus->IIC_WriteC8D8(device_id[i],
-                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00000010); // 选定屏幕4 LCD_4
+                               T_KEYBOARD_S3_PRO_WR_LCD_CS, 0B00000010); // Select screen 4 LCD_4
         delay(IIC_LCD_CS_DEVICE_DELAY);
     }
     gfx->draw16bitRGBBitmap(0, 0, ICON_KEY4, 128, 128);
@@ -398,11 +400,11 @@ void LCD_Initialization(std::vector<unsigned char> device_id)
 {
     Select_Screen_All(device_id, true);
 
-    // 这一步很重要
-    // 必须选定全部LCD_CS引脚初始化一遍全部的屏幕才能使用
-    // 未初始化屏幕，屏幕将不受控制
-    // 外挂多个设备SPI速率只能在4.5MHz以下否则屏幕数据会显示不全
-    // 在添加其他设备屏幕的时候也需要重新初始化一遍
+    // This step is very important
+    // You must select and initialize all LCD_CS pins for all screens before they can be used
+    // Screens that are not initialized will not be controllable
+    // When multiple devices are connected externally, the SPI rate must be below 4.5 MHz; otherwise, the screen data may not display completely
+    // When adding other device screens, you also need to reinitialize them
     gfx->begin(4500000);
     gfx->fillScreen(BLACK);
     delay(500);
@@ -504,7 +506,7 @@ void setup()
     std::vector<unsigned char> vector_temp;
     vector_temp.push_back(IIC_MAIN_DEVICE_ADDRESS);
     Print_IIC_Info(vector_temp);
-    Iocn_Show(vector_temp);
+    Icon_Show(vector_temp);
 }
 
 void loop()

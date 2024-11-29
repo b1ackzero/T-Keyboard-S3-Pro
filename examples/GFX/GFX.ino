@@ -91,7 +91,7 @@ void LCD_Show_Test(std::vector<unsigned char> device_ID)
         gfx->setCursor(5, 50);
         gfx->fillScreen(WHITE);
         gfx->setTextColor(RED);
-        gfx->printf("IIC ID: 0x");
+        gfx->printf("X IIC ID: 0x");
         if (device_ID[i] < 16)
         {
             gfx->print("0");

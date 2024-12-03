@@ -284,14 +284,14 @@ void KNOB_Trigger_Loop(void)
             ConsumerControl.press(CONSUMER_CONTROL_VOLUME_INCREMENT);
             ConsumerControl.release();
 
-            delay(200);
+            delay(50);
             break;
         case KNOB_State::KNOB_DECREMENT:
             KNOB_Data--;
             Serial.printf("\nKNOB_Data: %d\n", KNOB_Data);
             ConsumerControl.press(CONSUMER_CONTROL_VOLUME_DECREMENT);
             ConsumerControl.release();
-            delay(200);
+            delay(50);
             break;
 
         default:
@@ -430,6 +430,10 @@ void Print_IIC_Info(std::vector<unsigned char> device_id)
 
     Select_Screen_All(device_id, false);
 }
+void KNOB_Interrupt_Handler()
+{
+    KNOB_Logical_Scan_Loop();
+}
 
 void setup()
 {
@@ -447,6 +451,10 @@ void setup()
     Serial.println("IIC_Bus initialization successfully");
 
     xTaskCreatePinnedToCore(Task1, "Task1", 10000, NULL, 1, NULL, 1);
+
+    // Attach interrupts to the knob pins
+    attachInterrupt(digitalPinToInterrupt(KNOB_DATA_A), KNOB_Interrupt_Handler, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(KNOB_DATA_B), KNOB_Interrupt_Handler, CHANGE);
 
     delay(100);
 
@@ -522,7 +530,7 @@ void loop()
     if (millis() > KNOB_CycleTime)
     {
         KNOB_Logical_Scan_Loop();
-        KNOB_CycleTime = millis() + 20; // 20ms
+        KNOB_CycleTime = millis() + 10; // 20ms
     }
     KNOB_Trigger_Loop();
 }

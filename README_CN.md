@@ -2,7 +2,7 @@
  * @Description: None
  * @Author: LILYGO_L
  * @Date: 2023-09-11 16:13:14
- * @LastEditTime: 2024-11-20 10:19:02
+ * @LastEditTime: 2025-01-02 18:12:51
  * @License: GPL 3.0
 -->
 <h1 align = "center">T-Keyboard-S3-Pro_ESP32S3</h1>
@@ -12,7 +12,7 @@
 ## 目录
 - [描述](#描述)
 - [预览](#预览)
-- [快速开始](#软件部署)
+- [软件部署](#软件部署)
 - [引脚总览](#引脚总览)
 - [相关测试](#相关测试)
 
@@ -39,7 +39,7 @@
 | [T-Keyboard-S3-Pro_IIC_Command](./examples/T-Keyboard-S3-Pro_IIC_Command) |  |  |
 | [T-Keyboard-S3-Pro_IIC_Scan](./examples/T-Keyboard-S3-Pro_IIC_Scan) |  |  |
 | [Shortcut-Keys](./examples/Shortcut-Keys) |  |  |
-| [Lvgl_UI](./examples/Lvgl_UI) |  |  |
+| [Lvgl_UI](./examples/Lvgl_UI) | 出厂初始测试文件 |  |
 
 | Firmware | Description | Picture |
 | ------  | ------  | ------ |
@@ -83,7 +83,7 @@
 | Flash Mode                         | QIO 80MHz                         |
 | Flash Size                           | 16MB (128Mb)                    |
 | Core Debug Level                | None                                 |
-| Partition Scheme                | 16M Flash (3MB APP/9.9MB FATFS) |
+| Partition Scheme                | Default (6.25MB APP/3.43MB SPIFFS) |
 | PSRAM                                | OPI PSRAM                         |
 | Arduino Runs On                  | Core 1                               |
 | Events Run On                     | Core 1                               |        
@@ -129,5 +129,6 @@
 | :------------------: | :------------------:|
 | KNOB_DATA_A         | IO4       |
 | KNOB_DATA_B         | IO5       |
+| KNOB_DATA_KEY         | IO0       |
 
 ## 相关测试

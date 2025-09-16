@@ -169,13 +169,13 @@ void IIC_KEY_Trigger_Loop(void)
             {
                 if (KEY1_Lock == 0)
                 {
-                    Keyboard.press(KEY_LEFT_GUI);
+                    Keyboard.press(KEY_LEFT_CTRL);
                     Keyboard.press(KEY_LEFT_SHIFT);
-                    Keyboard.press(KEY_F1);
+                    Keyboard.press('1');
                     delay(20);
-                    Keyboard.release(KEY_LEFT_GUI);
+                    Keyboard.release(KEY_LEFT_CTRL);
                     Keyboard.release(KEY_LEFT_SHIFT);
-                    Keyboard.release(KEY_F1);
+                    Keyboard.release('1');
                     delay(80);
                 }
                 KEY1_Lock = 1;
@@ -189,13 +189,13 @@ void IIC_KEY_Trigger_Loop(void)
             {
                 if (KEY2_Lock == 0)
                 {
-                    Keyboard.press(KEY_LEFT_GUI);
+                    Keyboard.press(KEY_LEFT_CTRL);
                     Keyboard.press(KEY_LEFT_SHIFT);
-                    Keyboard.press(KEY_F2);
+                    Keyboard.press('2');
                     delay(20);
-                    Keyboard.release(KEY_LEFT_GUI);
+                    Keyboard.release(KEY_LEFT_CTRL);
                     Keyboard.release(KEY_LEFT_SHIFT);
-                    Keyboard.release(KEY_F2);
+                    Keyboard.release('2');
                     delay(80);
                 }
                 KEY2_Lock = 1;
@@ -209,13 +209,13 @@ void IIC_KEY_Trigger_Loop(void)
             {
                 if (KEY3_Lock == 0)
                 {
-                    Keyboard.press(KEY_LEFT_GUI);
+                    Keyboard.press(KEY_LEFT_CTRL);
                     Keyboard.press(KEY_LEFT_SHIFT);
-                    Keyboard.press(KEY_F3);
+                    Keyboard.press('3');
                     delay(20);
-                    Keyboard.release(KEY_LEFT_GUI);
+                    Keyboard.release(KEY_LEFT_CTRL);
                     Keyboard.release(KEY_LEFT_SHIFT);
-                    Keyboard.release(KEY_F3);
+                    Keyboard.release('3');
                     delay(80);
                 }
 

@@ -17,11 +17,11 @@ Default PlatformIO target. Fork of `examples/Shortcut-Keys`: USB HID keyboard wh
 
 ### Working In This Directory
 - Key mapping and icons live in the `Devices[]` table: `0x01` KEY1-4 send CTRL+SHIFT+1..4 (KEY5 unassigned), chained `0x02` KEY1-5 send CTRL+SHIFT+5..9. Icons: `icon_16Bit.h` images for KEY1-3/KEY5 of `0x01`, app icons from `app_icons.h` elsewhere. Icon `nullptr` draws the key digit on a `KEY_COLORS` background.
-- `Device_Loop()` polls each device in `loop()` (state in `DeviceState`). An absent device is reprobed every `DEVICE_PROBE_INTERVAL` ms. On first answer it waits `DEVICE_SETTLE_DELAY` (non-blocking), then `Device_Init()` (blocks ~1.2 s, ~2.5 s at boot with both boards; retried on any I2C failure; ends with two key reads to seed `prev`). A ready device drops out only after `DEVICE_FAIL_LIMIT` consecutive read failures. `setup()` deselects all screens.
+- `Device_Loop()` polls each device in `loop()` (state in `DeviceState`). An absent device is reprobed every `DEVICE_PROBE_INTERVAL` ms. On first answer it waits `DEVICE_SETTLE_DELAY` (non-blocking), then `Device_Init()` (blocks ~1.2 s, ~2.5 s at boot with both boards; retried on any I2C failure; ends with two key reads to seed `prev`). A ready device drops out only after `DEVICE_FAIL_LIMIT` consecutive read failures. `setup()` deselects all screens. If `0x01` stops answering, `IIC_Bus_Recover()` clocks SCL to free SDA and restarts `Wire` (every probe interval); a hung STM32 still needs a power cycle.
 - STM32 I2C lag (see root `AGENTS.md`, `HAL_I2C_AddrCallback` on branch `stm32cubeg0-firmware-package_V1.6.2`): `Select_Screens()` sends an empty write after each command to flush it. The old Task1 bus scan did this by accident; removing it without the flush left all screens blank.
 - Key presses are rising edges of `RD_KEY_TRIGGER` vs `DeviceState::prev`. `Send_Hotkey()` blocks 100 ms.
 - Slave address is fixed in its STM32 firmware (sticker shows it; the user's slave is `0x02`). To change it, flash `firmware/*Drive_0x0N*_V2_*.hex` from branch `stm32cubeg0-firmware-package_V1.6.2` via ST-Link/SWD.
-- Knob is decoded both from GPIO interrupts and a 10 ms poll in `loop()`.
+- Knob is decoded both from GPIO interrupts and a 10 ms poll in `loop()`. Knob push (GPIO0, the BOOT button) toggles mute (`CONSUMER_CONTROL_MUTE`) on press edge, sampled every 10 ms.
 - Do not edit `icon_16Bit.h` by hand; regenerate with Image2Lcd (drop the 8-byte header, see `examples/Shortcut-Keys/README.md`).
 
 ### Testing Requirements

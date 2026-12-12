@@ -15,6 +15,7 @@
 #define DEVICE_PROBE_INTERVAL 1000
 #define DEVICE_SETTLE_DELAY 1000
 #define DEVICE_FAIL_LIMIT 3
+#define KNOB_KEY 0 // knob push = BOOT button (GPIO0), active low
 
 enum KNOB_State
 {
@@ -31,6 +32,7 @@ uint8_t KNOB_State_Flag = KNOB_State::KNOB_NULL;
 uint8_t KNOB_Previous_Logical = 0B00000000;
 
 size_t KNOB_CycleTime = 0;
+bool KNOB_Key_Prev = HIGH;
 
 struct DeviceState
 {
@@ -184,6 +186,22 @@ bool Select_Screens(uint8_t id, uint8_t mask)
     return ok;
 }
 
+// Free a bus left stuck mid-byte (e.g. by a magnetic-connector glitch): clock SCL until SDA releases, then restart Wire
+void IIC_Bus_Recover(void)
+{
+    Wire.end();
+    pinMode(IIC_SDA, INPUT_PULLUP);
+    pinMode(IIC_SCL, OUTPUT_OPEN_DRAIN);
+    for (int i = 0; i < 9 && digitalRead(IIC_SDA) == LOW; i++)
+    {
+        digitalWrite(IIC_SCL, LOW);
+        delayMicroseconds(5);
+        digitalWrite(IIC_SCL, HIGH);
+        delayMicroseconds(5);
+    }
+    IIC_Bus->begin();
+}
+
 bool Read_Keys(uint8_t id, uint8_t *data)
 {
     return IIC_Bus->IIC_ReadC8_Data(id, T_KEYBOARD_S3_PRO_RD_KEY_TRIGGER, data, 1);
@@ -250,6 +268,8 @@ void Device_Loop(Device &d)
     {
         if (s.ready && ++s.fails < DEVICE_FAIL_LIMIT)
             return;
+        if (d.id == IIC_MAIN_DEVICE_ADDRESS) // the main board never leaves; its silence means a stuck bus
+            IIC_Bus_Recover();
         s = {};
         s.next_probe = millis() + DEVICE_PROBE_INTERVAL;
         return;
@@ -277,6 +297,17 @@ void Device_Loop(Device &d)
             Send_Hotkey(d.keys[i]);
 }
 
+void KNOB_Key_Loop(void)
+{
+    bool key = digitalRead(KNOB_KEY);
+    if (KNOB_Key_Prev == HIGH && key == LOW)
+    {
+        ConsumerControl.press(CONSUMER_CONTROL_MUTE);
+        ConsumerControl.release();
+    }
+    KNOB_Key_Prev = key;
+}
+
 void KNOB_Interrupt_Handler()
 {
     KNOB_Logical_Scan_Loop();
@@ -289,6 +320,7 @@ void setup()
 
     pinMode(KNOB_DATA_A, INPUT_PULLUP);
     pinMode(KNOB_DATA_B, INPUT_PULLUP);
+    pinMode(KNOB_KEY, INPUT_PULLUP);
 
     while (IIC_Bus->begin() == false)
     {
@@ -331,7 +363,8 @@ void loop()
     if (millis() > KNOB_CycleTime)
     {
         KNOB_Logical_Scan_Loop();
-        KNOB_CycleTime = millis() + 10; // 20ms
+        KNOB_Key_Loop(); // 10 ms sampling also debounces
+        KNOB_CycleTime = millis() + 10;
     }
     KNOB_Trigger_Loop();
 }

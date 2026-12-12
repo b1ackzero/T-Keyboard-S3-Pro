@@ -31,6 +31,6 @@ Default PlatformIO target. Fork of `examples/Shortcut-Keys`: USB HID keyboard wh
 ## Dependencies
 
 ### Internal
-- `libraries/Mylibrary/pin_config.h`, `libraries/T-Keyboard-S3-Pro_Drive`, `libraries/Arduino_DriveBus`, `libraries/Arduino_GFX-1.3.7`, `libraries/USB`
+- `libraries/common/pin_config.h` (LCD driver pinned to GC9107 in `[env:MacroPad]`), `libraries/T-Keyboard-S3-Pro_Drive`, `libraries/Arduino_DriveBus`, `libraries/Arduino_GFX-1.3.7`, `libraries/USB`
 
 ## Manual Notes

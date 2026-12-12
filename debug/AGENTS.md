@@ -14,6 +14,7 @@ Hardware bring-up and stress sketches (`.cpp`, not `.ino`) under `debug/examples
 | `examples/IO/` | Toggles GPIO38 (LCD_RST) every 3 s |
 | `examples/Deep_Sleep_Wake_Up/` | Deep sleep, wake on GPIO4 |
 | `examples/Light_Sleep_Wake_Up/` | Light sleep, wake on GPIO0; references undefined `KEY1` |
+| `examples/test/` | Minimal all-white LCD + LED test extracted from Original_Test_2 |
 | `examples/High_Intensity_Test/` | Long-run stress: LCD, LEDs, keys, WiFi + NTP; hardcoded WiFi creds |
 
 ## For AI Agents

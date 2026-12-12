@@ -15,6 +15,7 @@ Upstream LILYGO example sketches, one folder per PlatformIO env. Build by settin
 | `Lvgl_UI/` | LVGL 8.3 GUI (GUI Guider) factory demo (see `Lvgl_UI/AGENTS.md`) |
 | `Original_Test/` | Factory test: LCD, LEDs, keys, knob, WiFi/HTTP download |
 | `Original_Test_2/` | Factory test v2: all chained screens tested together, host-driven test switching |
+| `Screen_Test/` | LCD border/font/color test cycling every 3 s |
 | `Rotary_Encoder/` | Knob quadrature decoding over serial |
 | `Shortcut-Keys/` | HID macro pad launching apps via Win+R; per-key icons. Has its own README |
 | `T-Keyboard-S3-Pro_IIC_Command/` | Exercises STM32 register commands (LED mode/brightness/HSV, key read) |
@@ -34,6 +35,6 @@ Upstream LILYGO example sketches, one folder per PlatformIO env. Build by settin
 ## Dependencies
 
 ### Internal
-- `libraries/` (`Mylibrary`, `T-Keyboard-S3-Pro_Drive`, `Arduino_DriveBus`, `Arduino_GFX-1.3.7`, `USB`; `Lvgl_UI` also `lvgl-8.3.5`, `TFT_eSPI-2.5.0`)
+- `libraries/` (`common`, `T-Keyboard-S3-Pro_Drive`, `Arduino_DriveBus`, `Arduino_GFX-1.3.7`, `USB`; `Lvgl_UI` also `lvgl-8.3.5`, `TFT_eSPI-2.5.0`)
 
 ## Manual Notes

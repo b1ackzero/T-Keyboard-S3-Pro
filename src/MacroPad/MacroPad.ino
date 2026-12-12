@@ -2,7 +2,6 @@
 #include "T-Keyboard-S3-Pro_Drive.h"
 #include "pin_config.h"
 #include "Arduino_GFX_Library.h"
-#include "icon_16Bit.h"
 #include "app_icons.h"
 #include "USB.h"
 #include "USBHIDKeyboard.h"
@@ -43,7 +42,7 @@ struct DeviceState
     uint32_t next_probe;
 };
 
-// keys/icons indexed KEY1..KEY5 (trigger bit4..bit0); key 0 = unassigned, icon nullptr = draw key digit
+// keys/icons indexed KEY1..KEY5 (trigger bit4..bit0); key 0 = no key (main board has 4), icon nullptr = draw key digit
 struct Device
 {
     uint8_t id;
@@ -53,7 +52,7 @@ struct Device
 };
 
 Device Devices[] = {
-    {IIC_MAIN_DEVICE_ADDRESS, {'1', '2', '3', '4', 0}, {(const uint16_t *)gImage_us, (const uint16_t *)gImage_am, (const uint16_t *)gImage_ru, gImage_claude_duet, (const uint16_t *)gImage_ai}, {}},
+    {IIC_MAIN_DEVICE_ADDRESS, {'1', '2', '3', '4', 0}, {gImage_flag_us, gImage_flag_am, gImage_flag_ru, gImage_claude_duet, nullptr}, {}},
     {IIC_SLAVE_DEVICE_ADDRESS, {'5', '6', '7', '8', '9'}, {gImage_claude, gImage_obsidian, gImage_iterm, gImage_1password, gImage_vscode}, {}},
 };
 
@@ -241,7 +240,8 @@ bool Device_Init(Device &d)
     ok = Select_Screens(d.id, 0) && ok;
 
     for (int i = 0; i < 5 && ok; i++)
-        ok = Draw_Key(d, i);
+        if (d.keys[i])
+            ok = Draw_Key(d, i);
 
     // The STM32 latches key state one read late; the first read after other writes is stale
     return ok && Read_Keys(d.id, &d.s.prev) && Read_Keys(d.id, &d.s.prev);

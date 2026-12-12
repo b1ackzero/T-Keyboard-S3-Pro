@@ -13,7 +13,7 @@ Fork of [Xinyuan-LilyGO/T-Keyboard-S3-Pro](https://github.com/Xinyuan-LilyGO/T-K
 
 - Host board (`0x01`) plus one chained slave board (`0x02`), hot-pluggable.
 - Keys send `Ctrl+Shift+1`..`9`; bind them in macOS (e.g. Shortcuts "Open App"). Knob controls volume.
-- Each key LCD shows an icon; Mac app icons are generated with `swift tools/app_icon.swift <App.app> <symbol> >> src/MacroPad/app_icons.h`.
+- Each key LCD shows a flag or Mac app icon; list them in `tools/gen_icons.sh` and run it to regenerate `src/MacroPad/app_icons.h`.
 - Works around the STM32 co-processor applying I2C writes one transaction late (see `AGENTS.md`).
 
 Build: `pio run` (default env `MacroPad`, LCD driver pinned to GC9107). Flash: unplug USB, hold BOOT, plug in, `pio run -t upload`, replug.

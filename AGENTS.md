@@ -22,7 +22,7 @@ Firmware for the LILYGO T-Keyboard-S3-Pro: an ESP32-S3 host board with 5 keys, 5
 | `libraries/` | Local library dir (`lib_dir`), mostly vendored (see `libraries/AGENTS.md`) |
 | `boards/` | Custom PlatformIO board `lilygo_t_keyboard_pro_esp32s3.json` |
 | `firmware/` | Prebuilt factory `.bin` images; `deprecated/` holds old ones |
-| `tools/` | Windows flashing/image tools (zips/7z); Image2Lcd converts images to C arrays; `app_icon.swift` converts a Mac app's icon to a 128x128 RGB565 array |
+| `tools/` | Windows flashing/image tools (zips/7z); Image2Lcd converts images to C arrays; `icon.swift` renders a Mac app icon or a flag as a 128x128 RGB565 array; `gen_icons.sh` regenerates `src/MacroPad/app_icons.h` |
 | `image/` | README screenshots |
 | `include/`, `lib/`, `test/` | Empty PlatformIO defaults; unused |
 

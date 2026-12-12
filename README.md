@@ -7,6 +7,19 @@
 -->
 <h1 align = "center">T-Keyboard-S3-Pro_ESP32S3</h1>
 
+## Fork notes
+
+Fork of [Xinyuan-LilyGO/T-Keyboard-S3-Pro](https://github.com/Xinyuan-LilyGO/T-Keyboard-S3-Pro) (branch `arduino-esp32-libs_V2.0.14`) adding `src/MacroPad`, a macOS app-launcher macro pad:
+
+- Host board (`0x01`) plus one chained slave board (`0x02`), hot-pluggable.
+- Keys send `Ctrl+Shift+1`..`9`; bind them in macOS (e.g. Shortcuts "Open App"). Knob controls volume.
+- Each key LCD shows a flag or Mac app icon; list them in `tools/gen_icons.sh` and run it to regenerate `src/MacroPad/app_icons.h`.
+- Works around the STM32 co-processor applying I2C writes one transaction late (see `AGENTS.md`).
+
+Build: `pio run` (default env `MacroPad`, LCD driver pinned to GC9107). Flash: unplug USB, hold BOOT, plug in, `pio run -t upload`, replug.
+
+The upstream README follows.
+
 ## **English | [中文](./README_CN.md)**
 
 ## Directory
@@ -25,6 +38,10 @@ Different branches have different versions of the compilation libraries, so plea
 ## Preview
 
 ## SoftwareDeployment
+
+### LCD selection
+
+Select GC9107 (original display) or ST7735 (new display) in [pin_config.h](./libraries/common/pin_config.h) to match your hardware. Enable only the corresponding driver option.
 
 ### Examples Support
 

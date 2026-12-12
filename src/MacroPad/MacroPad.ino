@@ -11,7 +11,7 @@
 #define IIC_MAIN_DEVICE_ADDRESS 0x01
 #define IIC_SLAVE_DEVICE_ADDRESS 0x02
 #define IIC_LCD_CS_DEVICE_DELAY 5 // STM32 main loop applies the flushed CS command within this
-#define LCD_SPI_SPEED 4500000     // vendor limit with chained boards
+#define LCD_SPI_SPEED 20000000    // above the 4.5 MHz vendor limit for chained boards; verified clean on 2 boards. Lower on glitches
 #define LCD_DISPOFF 0x28          // MIPI DCS, same on GC9107 and ST7735
 #define LCD_DISPON 0x29
 #define LCD_BL_CHANNEL 1          // LEDC; LCD_BL drives every chained board's backlight

@@ -42,7 +42,7 @@ Firmware for the LILYGO T-Keyboard-S3-Pro: an ESP32-S3 host board with 5 keys, 5
 ### Common Patterns
 - Pins and LCD driver selection come from `libraries/common/pin_config.h`; STM32 register IDs from `libraries/T-Keyboard-S3-Pro_Drive/T-Keyboard-S3-Pro_Drive.h`.
 - I2C via `Arduino_DriveBus` (`Arduino_HWIIC`), LCD via `Arduino_GFX` (`T_KEYBOARD_S3_PRO_LCD_CLASS` on `Arduino_HWSPI`), HID via local `USB` lib.
-- Writing `T_KEYBOARD_S3_PRO_WR_LCD_CS` selects which of the 5 LCDs receive SPI data (bit4=LCD1 ... bit0=LCD5). All screens must be selected during `gfx->begin()`; SPI must be <= 4.5 MHz when slave boards are chained.
+- Writing `T_KEYBOARD_S3_PRO_WR_LCD_CS` selects which of the 5 LCDs receive SPI data (bit4=LCD1 ... bit0=LCD5). All screens must be selected during `gfx->begin()`; Vendor says SPI <= 4.5 MHz when slave boards are chained; MacroPad runs 20 MHz cleanly with 2 boards (lower it if icons glitch).
 - Key state: read `T_KEYBOARD_S3_PRO_RD_KEY_TRIGGER`; bit4=KEY1 ... bit0=KEY5.
 - LCD driver: `T_KEYBOARD_S3_PRO_LCD_DRIVER` (`..._GC9107` or `..._ST7735`) picks class, IPS and offsets. `pin_config.h` defaults to ST7735 despite upstream comments saying GC9107; override per env with `-D` (MacroPad pins GC9107). One build drives all chained boards, so mixed LCD types do not work.
 - STM32 I2C lag: a write is applied only when the next write transaction to that address starts, and key reads return state latched at the previous read. Follow command writes with an empty write (`Wire.beginTransmission(id); Wire.endTransmission();`).

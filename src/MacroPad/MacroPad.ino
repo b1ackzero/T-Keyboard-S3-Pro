@@ -10,9 +10,13 @@
 
 #define IIC_MAIN_DEVICE_ADDRESS 0x01
 #define IIC_SLAVE_DEVICE_ADDRESS 0x02
-#define IIC_LCD_CS_DEVICE_DELAY 20
+#define IIC_LCD_CS_DEVICE_DELAY 5 // STM32 main loop applies the flushed CS command within this
+#define LCD_SPI_SPEED 4500000     // vendor limit with chained boards
+#define LCD_DISPOFF 0x28          // MIPI DCS, same on GC9107 and ST7735
+#define LCD_DISPON 0x29
+#define LCD_BL_CHANNEL 1          // LEDC; LCD_BL drives every chained board's backlight
 #define DEVICE_PROBE_INTERVAL 1000
-#define DEVICE_SETTLE_DELAY 1000
+#define DEVICE_SETTLE_DELAY 250 // connector bounce; STM32 boots in ms
 #define DEVICE_FAIL_LIMIT 3
 #define KNOB_KEY 0 // knob push = BOOT button (GPIO0), active low
 
@@ -32,6 +36,7 @@ uint8_t KNOB_Previous_Logical = 0B00000000;
 
 size_t KNOB_CycleTime = 0;
 bool KNOB_Key_Prev = HIGH;
+bool Backlight_On = false;
 
 struct DeviceState
 {
@@ -229,13 +234,13 @@ bool Device_Init(Device &d)
 {
     Serial.printf("Init IIC device %#X\n", d.id);
 
-    // All screens of a device must be selected during begin(); SPI <= 4.5 MHz when boards are chained
+    // All screens of a device must be selected during begin(). begin() turns the display on with
+    // random RAM, so blank it (DISPOFF) while drawing; icons cover every pixel, so no clear
     bool ok = Select_Screens(d.id, 0B00011111);
     if (ok)
     {
-        gfx->begin(4500000);
-        gfx->fillScreen(BLACK);
-        delay(500);
+        gfx->begin(LCD_SPI_SPEED);
+        bus->sendCommand(LCD_DISPOFF);
     }
     ok = Select_Screens(d.id, 0) && ok;
 
@@ -243,8 +248,29 @@ bool Device_Init(Device &d)
         if (d.keys[i])
             ok = Draw_Key(d, i);
 
+    ok = ok && Select_Screens(d.id, 0B00011111);
+    if (ok)
+        bus->sendCommand(LCD_DISPON);
+    ok = Select_Screens(d.id, 0) && ok;
+
     // The STM32 latches key state one read late; the first read after other writes is stale
     return ok && Read_Keys(d.id, &d.s.prev) && Read_Keys(d.id, &d.s.prev);
+}
+
+// LCD_BL drives a P-MOSFET gate: low = lit
+void Backlight(uint8_t level)
+{
+    ledcWrite(LCD_BL_CHANNEL, 255 - level);
+}
+
+void Backlight_Fade_In(void)
+{
+    const int steps = 40; // x 10 ms; squared for perceptually even brightness
+    for (int i = 1; i <= steps; i++)
+    {
+        Backlight(255 * i * i / (steps * steps));
+        delay(10);
+    }
 }
 
 void Send_Hotkey(char key)
@@ -315,6 +341,10 @@ void KNOB_Interrupt_Handler()
 
 void setup()
 {
+    ledcSetup(LCD_BL_CHANNEL, 2000, 8);
+    ledcAttachPin(LCD_BL, LCD_BL_CHANNEL);
+    Backlight(0); // dark until the first icons are drawn
+
     Serial.begin(115200);
     Serial.printf("Ciallo");
 
@@ -333,23 +363,16 @@ void setup()
     attachInterrupt(digitalPinToInterrupt(KNOB_DATA_A), KNOB_Interrupt_Handler, CHANGE);
     attachInterrupt(digitalPinToInterrupt(KNOB_DATA_B), KNOB_Interrupt_Handler, CHANGE);
 
-    delay(100);
-
     Keyboard.begin();
     ConsumerControl.begin();
     USB.begin();
 
     /*LCD*/
+    // GC9107 reset: >= 10 us low; its 120 ms recovery elapses during DEVICE_SETTLE_DELAY
     pinMode(LCD_RST, OUTPUT);
-    digitalWrite(LCD_RST, HIGH);
-    delay(100);
     digitalWrite(LCD_RST, LOW);
-    delay(100);
+    delay(1);
     digitalWrite(LCD_RST, HIGH);
-    delay(100);
-    ledcAttachPin(LCD_BL, 1);
-    ledcSetup(1, 2000, 8);
-    ledcWrite(10, 0); // brightness 0 - 255
 
     // Screens may still be selected from before an ESP32-only reset
     for (auto &d : Devices)
@@ -360,6 +383,12 @@ void loop()
 {
     for (auto &d : Devices)
         Device_Loop(d);
+    // Boards present at boot initialize in the same pass, so they all fade in together
+    if (!Backlight_On && Devices[0].s.ready)
+    {
+        Backlight_Fade_In();
+        Backlight_On = true;
+    }
     if (millis() > KNOB_CycleTime)
     {
         KNOB_Logical_Scan_Loop();
